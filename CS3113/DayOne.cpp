@@ -42,7 +42,7 @@ void DayOne::initialise()
         45.0f,
         15.0f,
         50,
-        WIN_SCENE
+        DAY_TWO
     );
 }
 

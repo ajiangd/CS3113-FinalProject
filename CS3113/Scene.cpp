@@ -168,13 +168,18 @@ Item Scene::combine(Item first, Item second)
     if (first == STEAK_PLATE && second == CHOPPED_CARROTS) return DINNER_PLATE;
     if (first == CARROT_PLATE && second == COOKED_STEAK) return DINNER_PLATE;
 
-    if (second == PLATE || second == STEAK_PLATE || second == CARROT_PLATE) return combine(second, first);
+    bool firstIsPlate = first == PLATE || first == STEAK_PLATE || first == CARROT_PLATE;
+    bool secondIsPlate = second == PLATE || second == STEAK_PLATE || second == CARROT_PLATE;
+
+    if (secondIsPlate && !firstIsPlate) return combine(second, first);
 
     return NO_ITEM;
 }
 
 void Scene::interact()
 {
+    if (mEndTimer > 0.0f) return;
+    
     Station *station = getNearestStation();
 
     if (station == nullptr) return;
@@ -511,7 +516,7 @@ void Scene::updateKitchen(float deltaTime)
 
         return;
     }
-    
+
     mAnimationTime += deltaTime;
 
     updateOrders(deltaTime);

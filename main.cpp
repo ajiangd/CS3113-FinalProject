@@ -1,5 +1,7 @@
 #include "CS3113/MenuScene.h"
 #include "CS3113/Tutorial.h"
+#include "CS3113/DayTwo.h"
+// #include "CS3113/DayThree.h"
 #include "CS3113/WinScene.h"
 #include "CS3113/LoseScene.h"
 
@@ -49,8 +51,10 @@ void initialise()
     gLevels[MENU_SCENE] = new MenuScene(ORIGIN, "#F3E3C3");
     gLevels[TUTORIAL] = new Tutorial(ORIGIN, "#2B1A12");
     gLevels[DAY_ONE] = new DayOne(ORIGIN, "#2B1A12");
-    gLevels[WIN_SCENE] = new WinScene(ORIGIN, ""#F3E3C3");
-    gLevels[LOSE_SCENE] = new LoseScene(ORIGIN, ""#F3E3C3");
+    gLevels[DAY_TWO] = new DayTwo(ORIGIN, "#2B1A12");
+    // gLevels[DAY_THREE] = new DayThree(ORIGIN, "#2B1A12");
+    gLevels[WIN_SCENE] = new WinScene(ORIGIN, "#F3E3C3");
+    gLevels[LOSE_SCENE] = new LoseScene(ORIGIN, "#F3E3C3");
 
     switchToScene(MENU_SCENE);
 
@@ -69,6 +73,8 @@ void processInput()
     }
 
     if (IsKeyPressed(KEY_ONE)) switchToScene(DAY_ONE);
+    if (IsKeyPressed(KEY_TWO)) switchToScene(DAY_TWO);
+    //if (IsKeyPressed(KEY_THREE)) switchToScene(DAY_THREE);
 
     Entity *chef = gCurrentScene->getState().chef;
 
