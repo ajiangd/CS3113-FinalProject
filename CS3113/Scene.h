@@ -116,7 +116,7 @@ public:
     static constexpr float DOOR_TIME = 0.6f;
     static constexpr float TRASH_TIME = 0.3f;
     static constexpr float DAY_LABEL_TIME = 2.0f;
-    static constexpr float END_DELAY = 0.3f;
+    static constexpr float END_DELAY = 1.0f;
     static constexpr int MAX_LIVES = 3;
 
     Scene();
