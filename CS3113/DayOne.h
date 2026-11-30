@@ -6,6 +6,9 @@
 class DayOne : public Scene
 {
 protected:
+    static constexpr float CRATE_HINT_TIME = 15.0f;
+    Texture2D mPanelTexture = {};
+    Texture2D mCrateHintTexture = {};
     static constexpr int LEVEL_WIDTH = 15;
     static constexpr int LEVEL_HEIGHT = 9;
 

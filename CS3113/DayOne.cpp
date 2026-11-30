@@ -39,6 +39,9 @@ void DayOne::initialise()
     createPests(1);
     addPest(0, WANDERER, 12, 6);
 
+    mPanelTexture = LoadTexture("assets/game/hint_panel.png");
+    mCrateHintTexture = LoadTexture("assets/game/crate_hint.png");
+
     setUpDay(
         "assets/game/day1.png",
         "assets/game/goal1.png",
@@ -58,9 +61,27 @@ void DayOne::update(float deltaTime)
 void DayOne::render()
 {
     renderKitchen();
+
+    if (mAnimationTime > CRATE_HINT_TIME || !mGameState.pests[0].isActive()) return;
+
+    if (mGameState.heldItem == CRATE) renderArrow(mGameState.pests[0].getPosition());
+    else renderArrow(mGameState.stations[13].position);
+
+    float width = mCrateHintTexture.width * 0.5f;
+
+    if (width > 700.0f) width = 700.0f;
+
+    renderImage(mPanelTexture, 760.0f, {mOrigin.x, 552.0f});
+    renderImage(mCrateHintTexture, width, {mOrigin.x, 552.0f});
 }
 
 void DayOne::shutdown()
 {
+    UnloadTexture(mPanelTexture);
+    UnloadTexture(mCrateHintTexture);
+
+    mPanelTexture = {};
+    mCrateHintTexture = {};
+
     shutdownKitchen();
 }
