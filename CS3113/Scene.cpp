@@ -600,7 +600,7 @@ void Scene::renderHUD()
     }
 
     renderNumber(mGameState.money, {960.0f, 62.0f}, 40.0f);
-    renderBar(mGameState.money < mMoneyGoal ? static_cast<float>(mGameState.money) / mMoneyGoal : 1.0f, {912.0f, 104.0f}, ColorFromHex("#F5C542"));
+    renderBar(mGameState.money < mMoneyGoal ? static_cast<float>(mGameState.money) / mMoneyGoal : 1.0f, {912.0f, 90.0f}, ColorFromHex("#F5C542"));
 
     if (mAnimationTime < DAY_LABEL_TIME)
     {
@@ -653,7 +653,7 @@ void Scene::updateKitchen(float deltaTime)
 
         if (pest->isColliding(mGameState.chef))
         {
-            if (mGameState.heldItem != NO_ITEM)
+            if (mGameState.heldItem != NO_ITEM && mGameState.heldItem != CRATE)
             {
                 mGameState.heldItem = NO_ITEM;
                 PlaySound(mGameState.trashSound);

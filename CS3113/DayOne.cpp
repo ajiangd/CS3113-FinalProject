@@ -13,7 +13,7 @@ void DayOne::buildKitchen()
     createKitchen(LEVEL_WIDTH, LEVEL_HEIGHT, mFloorData, mLevelData);
     createChef(getTilePosition(7, 7));
 
-    createStations(14);
+    createStations(17);
     addStation(0, MEAT_CRATE, 2, 2);
     addStation(1, CARROT_CRATE, 3, 2);
     addStation(2, STOVE, 5, 2);
@@ -28,6 +28,9 @@ void DayOne::buildKitchen()
     addStation(11, COUNTER, 5, 5);
     addStation(12, COUNTER, 7, 5);
     addStation(13, CRATE_STACK, 9, 5);
+    addStation(14, COUNTER, 1, 2);
+    addStation(15, COUNTER, 8, 2);
+    addStation(16, COUNTER, 9, 2);
 }
 
 void DayOne::initialise()
