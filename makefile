@@ -16,8 +16,8 @@ ifeq ($(wildcard CS3113/Map.cpp),CS3113/Map.cpp)
     SRCS += CS3113/Map.cpp
 endif
 
-ifeq ($(wildcard CS3113/ShaderProgram.cpp),CS3113/ShaderProgram.cpp)
-    SRCS += CS3113/ShaderProgram.cpp
+ifeq ($(wildcard CS3113/Shader.cpp),CS3113/Shader.cpp)
+    SRCS += CS3113/Shader.cpp
 endif
 
 ifeq ($(wildcard CS3113/Effects.cpp),CS3113/Effects.cpp)

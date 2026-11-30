@@ -22,7 +22,13 @@ SceneID gCurrentSceneID = NO_SCENE;
 std::map<SceneID, Scene *> gLevels = {};
 
 Music gBackgroundMusic;
+int gCurrentTrack = -1;
 
+const char *MUSIC_FILEPATHS[] = {"assets/game/bgm.ogg", "assets/game/cooking.ogg", "assets/game/umami.ogg"};
+
+ShaderProgram gShader;
+
+int getTrack(SceneID id);
 void switchToScene(SceneID id);
 void initialise();
 void processInput();
@@ -30,9 +36,30 @@ void update();
 void render();
 void shutdown();
 
+int getTrack(SceneID id)
+{
+    if (id == MENU_SCENE || id == TUTORIAL || id == DAY_ONE) return 1;
+    if (id == DAY_ONE) return 1;
+    if (id == DAY_THREE) return 2;
+
+    return 0;
+}
+
 void switchToScene(SceneID id)
 {
     if (gCurrentScene) gCurrentScene->shutdown();
+
+    int track = getTrack(id);
+
+    if (track != gCurrentTrack)
+    {
+        if (gCurrentTrack != -1) UnloadMusicStream(gBackgroundMusic);
+
+        gBackgroundMusic = LoadMusicStream(MUSIC_FILEPATHS[track]);
+        SetMusicVolume(gBackgroundMusic, 0.5f);
+        PlayMusicStream(gBackgroundMusic);
+        gCurrentTrack = track;
+    }
 
     gCurrentScene = gLevels[id];
     gCurrentSceneID = id;
@@ -44,10 +71,6 @@ void initialise()
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Order Up!");
     InitAudioDevice();
 
-    gBackgroundMusic = LoadMusicStream("assets/game/bgm.ogg");
-    SetMusicVolume(gBackgroundMusic, 0.5f);
-    PlayMusicStream(gBackgroundMusic);
-
     gLevels[MENU_SCENE] = new MenuScene(ORIGIN, "#F3E3C3");
     gLevels[TUTORIAL] = new Tutorial(ORIGIN, "#2B1A12");
     gLevels[DAY_ONE] = new DayOne(ORIGIN, "#2B1A12");
@@ -55,6 +78,12 @@ void initialise()
     gLevels[DAY_THREE] = new DayThree(ORIGIN, "#2B1A12");
     gLevels[WIN_SCENE] = new WinScene(ORIGIN, "#F3E3C3");
     gLevels[LOSE_SCENE] = new LoseScene(ORIGIN, "#F3E3C3");
+
+    gShader.load("shaders/vertex.glsl", "shaders/fragment.glsl");
+
+    for (std::pair<const SceneID, Scene *> &entry : gLevels)
+    entry.second->setShader(&gShader);
+
 
     switchToScene(MENU_SCENE);
 
@@ -141,6 +170,7 @@ void shutdown()
     gLevels.clear();
 
     UnloadMusicStream(gBackgroundMusic);
+    gShader.unload();
 
     CloseAudioDevice();
     CloseWindow();

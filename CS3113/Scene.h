@@ -2,6 +2,7 @@
 #define SCENE_H
 
 #include "Entity.h"
+#include "Shader.h"
 
 enum Item {NO_ITEM = -1, RAW_STEAK, COOKED_STEAK, BURNT_STEAK, CARROT, CHOPPED_CARROTS, PLATE, STEAK_PLATE, CARROT_PLATE, DINNER_PLATE, CRATE};
 enum StationType {MEAT_CRATE, CARROT_CRATE, PLATE_STACK, STOVE, BOARD, TRASH, DOOR, COUNTER, CRATE_STACK};
@@ -34,9 +35,8 @@ struct GameState
     int stationCount;
 
     Entity *pests;
-    int pestCount;
-    
     Entity *crates;
+    int pestCount;
 
     Item heldItem;
 
@@ -59,6 +59,7 @@ protected:
     GameState mGameState;
     Vector2 mOrigin;
     const char *mBGColourHexCode = "#000000";
+    ShaderProgram *mShader = nullptr;
 
     std::map<StationType, Texture2D> mStationTextures;
     Texture2D mFoodTexture = {};
@@ -140,6 +141,8 @@ public:
     virtual void shutdown() = 0;
 
     void interact();
+    float getDanger();
+    void setShader(ShaderProgram *shader) {mShader = shader;}
 
     GameState getState() const {return mGameState;}
     Vector2 getOrigin() const {return mOrigin;}

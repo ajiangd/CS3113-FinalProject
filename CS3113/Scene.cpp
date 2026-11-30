@@ -609,6 +609,20 @@ void Scene::renderHUD()
     }
 }
 
+float Scene::getDanger()
+{
+    float lowest = 1.0f;
+
+    for (int i = 0; i < MAX_ORDERS; i++)
+    {
+        Order order = mGameState.orders[i];
+
+        if (order.active && order.timeLeft / mOrderTimeLimit < lowest) lowest = order.timeLeft / mOrderTimeLimit;
+    }
+
+    return 1.0f - lowest;
+}
+
 void Scene::updateKitchen(float deltaTime)
 {
     if (mEndTimer > 0.0f)
@@ -652,6 +666,13 @@ void Scene::updateKitchen(float deltaTime)
 
 void Scene::renderKitchen()
 {
+    if (mShader != nullptr)
+    {
+        mShader->setFloat("time", mAnimationTime);
+        mShader->setFloat("danger", getDanger());
+        mShader->begin();
+    }
+
     mGameState.floor->render();
     mGameState.map->render();
 
@@ -672,6 +693,8 @@ void Scene::renderKitchen()
 
         renderFrame(mFoodTexture, mGameState.heldItem, 1, 10, 44.0f, {chefPosition.x, chefPosition.y - 40.0f});
     }
+
+    if (mShader != nullptr) mShader->end();
 
     renderHUD();
 }
