@@ -35,6 +35,8 @@ struct GameState
 
     Entity *pests;
     int pestCount;
+    
+    Entity *crates;
 
     Item heldItem;
 

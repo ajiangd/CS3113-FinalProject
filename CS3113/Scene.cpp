@@ -110,6 +110,7 @@ void Scene::createKitchen(int width, int height, unsigned int *floorData, unsign
     mAnimationTime = 0.0f;
 
     mGameState.pests = nullptr;
+    mGameState.crates = nullptr;
     mGameState.pestCount = 0;
 }
 
@@ -150,6 +151,13 @@ void Scene::createPests(int count)
 {
     mGameState.pestCount = count;
     mGameState.pests = new Entity[count];
+    mGameState.crates = new Entity[count];
+
+    for (int i = 0; i < count; i++)
+    {
+        mGameState.crates[i].setColliderDimensions({44.0f, 36.0f});
+        mGameState.crates[i].deactivate();
+    }
 }
 
 void Scene::addPest(int index, AIType type, int col, int row)
@@ -250,6 +258,8 @@ void Scene::interact()
             if (pest->isActive() && Vector2Distance(mGameState.chef->getPosition(), pest->getPosition()) < THROW_DISTANCE)
             {
                 pest->deactivate();
+                mGameState.crates[i].setPosition(pest->getPosition());
+                mGameState.crates[i].activate();
                 mGameState.heldItem = NO_ITEM;
                 return;
             }
@@ -614,7 +624,7 @@ void Scene::updateKitchen(float deltaTime)
 
     updateOrders(deltaTime);
 
-    mGameState.chef->update(deltaTime, nullptr, mGameState.map, nullptr, 0);
+    mGameState.chef->update(deltaTime, nullptr, mGameState.map, mGameState.crates, mGameState.pestCount);
 
     for (int i = 0; i < mGameState.stationCount; i++)
         updateStation(&mGameState.stations[i], deltaTime);
@@ -651,7 +661,7 @@ void Scene::renderKitchen()
     for (int i = 0; i < mGameState.pestCount; i++)
     {
         if (mGameState.pests[i].isActive()) mGameState.pests[i].render();
-        else renderFrame(mFoodTexture, CRATE, 1, 10, 56.0f, mGameState.pests[i].getPosition());
+        else renderFrame(mFoodTexture, CRATE, 1, 10, 56.0f, mGameState.crates[i].getPosition());
     }
 
     mGameState.chef->render();
@@ -675,6 +685,7 @@ void Scene::shutdownKitchen()
     delete mGameState.map;
     delete[] mGameState.stations;
     delete[] mGameState.pests;
+    delete[] mGameState.crates;
 
     mGameState.chef = nullptr;
     mGameState.floor = nullptr;
@@ -683,6 +694,7 @@ void Scene::shutdownKitchen()
     mGameState.stationCount = 0;
     mGameState.pests = nullptr;
     mGameState.pestCount = 0;
+    mGameState.crates = nullptr;
 
     for (std::pair<const StationType, Texture2D> &entry : mStationTextures)
         UnloadTexture(entry.second);
