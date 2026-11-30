@@ -81,6 +81,7 @@ void Scene::createKitchen(int width, int height, unsigned int *floorData, unsign
     mStationTextures[MEAT_CRATE] = LoadTexture("assets/game/meat_crate.png");
     mStationTextures[CARROT_CRATE] = LoadTexture("assets/game/carrot_crate.png");
     mStationTextures[PLATE_STACK] = LoadTexture("assets/game/plates.png");
+    mStationTextures[CRATE_STACK] = LoadTexture("assets/game/crate_stack.png");
     mStationTextures[STOVE] = LoadTexture("assets/game/stove.png");
     mStationTextures[BOARD] = LoadTexture("assets/game/board.png");
     mStationTextures[TRASH] = LoadTexture("assets/game/trash.png");
@@ -107,6 +108,9 @@ void Scene::createKitchen(int width, int height, unsigned int *floorData, unsign
     mGameState.money = 0;
     mGameState.lives = MAX_LIVES;
     mAnimationTime = 0.0f;
+
+    mGameState.pests = nullptr;
+    mGameState.pestCount = 0;
 }
 
 void Scene::createChef(Vector2 position)
@@ -140,6 +144,63 @@ void Scene::createStations(int count)
 void Scene::addStation(int index, StationType type, int col, int row)
 {
     mGameState.stations[index] = {type, getTilePosition(col, row), NO_ITEM, 0.0f};
+}
+
+void Scene::createPests(int count)
+{
+    mGameState.pestCount = count;
+    mGameState.pests = new Entity[count];
+}
+
+void Scene::addPest(int index, AIType type, int col, int row)
+{
+    Entity *pest = &mGameState.pests[index];
+
+    mPestSpawns[index] = getTilePosition(col, row);
+
+    pest->setPosition(mPestSpawns[index]);
+    pest->setEntityType(NPC);
+    pest->setAIType(type);
+    pest->setTextureType(ATLAS);
+    pest->setFrameSpeed(10);
+
+    if (type == LERPER)
+    {
+        pest->setTexture("assets/game/fly.png");
+        pest->setSpriteSheetDimensions({2, 10});
+        pest->setAnimationAtlas({
+            {RIGHT, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}},
+            {LEFT, {10, 11, 12, 13, 14, 15, 16, 17, 18, 19}}
+        });
+        pest->setScale({72.0f, 54.0f});
+        pest->setColliderDimensions({28.0f, 22.0f});
+        pest->setLerpFactor(0.5f);
+        pest->setAIState(FOLLOWING);
+        return;
+    }
+
+    pest->setTexture(type == WANDERER ? "assets/game/mouse.png" : "assets/game/rat.png");
+    pest->setSpriteSheetDimensions({4, 3});
+    pest->setAnimationAtlas({
+        {UP, {0, 1, 2}},
+        {RIGHT, {3, 4, 5}},
+        {DOWN, {6, 7, 8}},
+        {LEFT, {9, 10, 11}}
+    });
+
+    if (type == WANDERER)
+    {
+        pest->setScale({52.0f, 52.0f});
+        pest->setColliderDimensions({24.0f, 24.0f});
+        pest->setSpeed(50);
+    }
+    else
+    {
+        pest->setScale({56.0f, 56.0f});
+        pest->setColliderDimensions({32.0f, 32.0f});
+        pest->setSpeed(50);
+        pest->setAIState(WALKING);
+    }
 }
 
 Station *Scene::getNearestStation()
@@ -179,7 +240,22 @@ Item Scene::combine(Item first, Item second)
 void Scene::interact()
 {
     if (mEndTimer > 0.0f) return;
-    
+
+    if (mGameState.heldItem == CRATE)
+    {
+        for (int i = 0; i < mGameState.pestCount; i++)
+        {
+            Entity *pest = &mGameState.pests[i];
+
+            if (pest->isActive() && Vector2Distance(mGameState.chef->getPosition(), pest->getPosition()) < THROW_DISTANCE)
+            {
+                pest->deactivate();
+                mGameState.heldItem = NO_ITEM;
+                return;
+            }
+        }
+    }
+
     Station *station = getNearestStation();
 
     if (station == nullptr) return;
@@ -194,6 +270,10 @@ void Scene::interact()
 
     case CARROT_CRATE:
         if (held == NO_ITEM) mGameState.heldItem = CARROT;
+        break;
+
+    case CRATE_STACK:
+        if (held == NO_ITEM) mGameState.heldItem = CRATE;
         break;
 
     case PLATE_STACK:
@@ -345,7 +425,7 @@ void Scene::renderStation(Station *station)
 
     if (station->item == NO_ITEM) return;
 
-    renderFrame(mFoodTexture, station->item, 1, 9, 56.0f, surface);
+    renderFrame(mFoodTexture, station->item, 1, 10, 56.0f, surface);
 
     if (station->type == COUNTER) return;
 
@@ -401,6 +481,17 @@ void Scene::addOrder()
     {
         if (!mGameState.orders[i].active)
         {
+            if (mNextOrder % mOrderList.size() == 0)
+            {
+                for (int j = static_cast<int>(mOrderList.size()) - 1; j > 0; j--)
+                {
+                    int k = GetRandomValue(0, j);
+                    Item temp = mOrderList[j];
+                    mOrderList[j] = mOrderList[k];
+                    mOrderList[k] = temp;
+                }
+            }
+
             mGameState.orders[i].dish = mOrderList[mNextOrder % mOrderList.size()];
             mGameState.orders[i].timeLeft = mOrderTimeLimit;
             mGameState.orders[i].active = true;
@@ -428,6 +519,7 @@ bool Scene::serve(Item dish)
     mGameState.money += getPrice(dish);
 
     if (mGameState.money >= mMoneyGoal) mEndTimer = END_DELAY;
+
     return true;
 }
 
@@ -493,7 +585,7 @@ void Scene::renderHUD()
         float progress = order.timeLeft / mOrderTimeLimit;
 
         renderImage(mTicketTexture, 84.0f, centre);
-        renderFrame(mFoodTexture, order.dish, 1, 9, 60.0f, {centre.x, centre.y + 2.0f});
+        renderFrame(mFoodTexture, order.dish, 1, 10, 60.0f, {centre.x, centre.y + 2.0f});
         renderBar(progress, {centre.x, centre.y + 30.0f}, progress > 0.5f ? GREEN : progress > 0.25f ? ColorFromHex("#F28C28") : ColorFromHex("#E03C31"));
     }
 
@@ -504,7 +596,8 @@ void Scene::renderHUD()
     {
         renderImage(mDayTexture, 420.0f, mOrigin);
         renderImage(mGoalTexture, mGoalTexture.width * 0.6f, {mOrigin.x, mOrigin.y + 100.0f});
-    }}
+    }
+}
 
 void Scene::updateKitchen(float deltaTime)
 {
@@ -525,6 +618,26 @@ void Scene::updateKitchen(float deltaTime)
 
     for (int i = 0; i < mGameState.stationCount; i++)
         updateStation(&mGameState.stations[i], deltaTime);
+
+    for (int i = 0; i < mGameState.pestCount; i++)
+    {
+        Entity *pest = &mGameState.pests[i];
+
+        if (!pest->isActive()) continue;
+
+        pest->update(deltaTime, mGameState.chef, mGameState.map, nullptr, 0);
+
+        if (pest->isColliding(mGameState.chef))
+        {
+            if (mGameState.heldItem != NO_ITEM)
+            {
+                mGameState.heldItem = NO_ITEM;
+                PlaySound(mGameState.trashSound);
+            }
+
+            pest->setPosition(mPestSpawns[i]);
+        }
+    }
 }
 
 void Scene::renderKitchen()
@@ -535,13 +648,19 @@ void Scene::renderKitchen()
     for (int i = 0; i < mGameState.stationCount; i++)
         renderStation(&mGameState.stations[i]);
 
+    for (int i = 0; i < mGameState.pestCount; i++)
+    {
+        if (mGameState.pests[i].isActive()) mGameState.pests[i].render();
+        else renderFrame(mFoodTexture, CRATE, 1, 10, 56.0f, mGameState.pests[i].getPosition());
+    }
+
     mGameState.chef->render();
 
     if (mGameState.heldItem != NO_ITEM)
     {
         Vector2 chefPosition = mGameState.chef->getPosition();
 
-        renderFrame(mFoodTexture, mGameState.heldItem, 1, 9, 44.0f, {chefPosition.x, chefPosition.y - 40.0f});
+        renderFrame(mFoodTexture, mGameState.heldItem, 1, 10, 44.0f, {chefPosition.x, chefPosition.y - 40.0f});
     }
 
     renderHUD();
@@ -555,12 +674,15 @@ void Scene::shutdownKitchen()
     delete mGameState.floor;
     delete mGameState.map;
     delete[] mGameState.stations;
+    delete[] mGameState.pests;
 
     mGameState.chef = nullptr;
     mGameState.floor = nullptr;
     mGameState.map = nullptr;
     mGameState.stations = nullptr;
     mGameState.stationCount = 0;
+    mGameState.pests = nullptr;
+    mGameState.pestCount = 0;
 
     for (std::pair<const StationType, Texture2D> &entry : mStationTextures)
         UnloadTexture(entry.second);

@@ -13,7 +13,7 @@ void DayOne::buildKitchen()
     createKitchen(LEVEL_WIDTH, LEVEL_HEIGHT, mFloorData, mLevelData);
     createChef(getTilePosition(7, 7));
 
-    createStations(13);
+    createStations(14);
     addStation(0, MEAT_CRATE, 2, 2);
     addStation(1, CARROT_CRATE, 3, 2);
     addStation(2, STOVE, 5, 2);
@@ -27,6 +27,7 @@ void DayOne::buildKitchen()
     addStation(10, COUNTER, 7, 2);
     addStation(11, COUNTER, 5, 5);
     addStation(12, COUNTER, 7, 5);
+    addStation(13, CRATE_STACK, 9, 5);
 }
 
 void DayOne::initialise()
@@ -34,6 +35,9 @@ void DayOne::initialise()
     mGameState.nextSceneID = NO_SCENE;
 
     buildKitchen();
+
+    createPests(1);
+    addPest(0, WANDERER, 12, 6);
 
     setUpDay(
         "assets/game/day1.png",

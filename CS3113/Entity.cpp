@@ -203,8 +203,8 @@ void Entity::checkCollisionX(Map *map)
     float yOverlap = 0.0f;
 
     if ((map->isSolidTileAt(rightCentreProbe, &xOverlap, &yOverlap) ||
-        (map->isSolidTileAt(rightTopProbe, &xOverlap, &yOverlap) && yOverlap >= 0.5f) ||
-        (map->isSolidTileAt(rightBottomProbe, &xOverlap, &yOverlap) && yOverlap >= 0.5f)) &&
+         (map->isSolidTileAt(rightTopProbe, &xOverlap, &yOverlap) && yOverlap >= 0.5f) ||
+         (map->isSolidTileAt(rightBottomProbe, &xOverlap, &yOverlap) && yOverlap >= 0.5f)) &&
         mVelocity.x > 0.0f)
     {
         mPosition.x -= xOverlap * 1.01f;
@@ -213,8 +213,8 @@ void Entity::checkCollisionX(Map *map)
     }
 
     if ((map->isSolidTileAt(leftCentreProbe, &xOverlap, &yOverlap) ||
-        (map->isSolidTileAt(leftTopProbe, &xOverlap, &yOverlap) && yOverlap >= 0.5f) ||
-        (map->isSolidTileAt(leftBottomProbe, &xOverlap, &yOverlap) && yOverlap >= 0.5f)) &&
+         (map->isSolidTileAt(leftTopProbe, &xOverlap, &yOverlap) && yOverlap >= 0.5f) ||
+         (map->isSolidTileAt(leftBottomProbe, &xOverlap, &yOverlap) && yOverlap >= 0.5f)) &&
         mVelocity.x < 0.0f)
     {
         mPosition.x += xOverlap * 1.01f;
@@ -271,10 +271,16 @@ void Entity::displayCollider()
 
 void Entity::AIWander()
 {
-    if (mIsCollidingLeft) moveRight();
-    else if (mIsCollidingRight) moveLeft();
-    else if (mDirection == LEFT) moveLeft();
-    else moveRight();
+    if ((mDirection == LEFT && mIsCollidingLeft) || (mDirection == RIGHT && mIsCollidingRight) ||
+        (mDirection == UP && mIsCollidingTop) || (mDirection == DOWN && mIsCollidingBottom))
+        mDirection = static_cast<Direction>((mDirection + 1) % 4);
+
+    resetMovement();
+
+    if (mDirection == LEFT) moveLeft();
+    else if (mDirection == UP) moveUp();
+    else if (mDirection == RIGHT) moveRight();
+    else moveDown();
 }
 
 void Entity::AIFollow(Entity *target)
@@ -286,10 +292,15 @@ void Entity::AIFollow(Entity *target)
             mAIState = WALKING;
         break;
     case WALKING:
-        if (mPosition.x > target->getPosition().x)
-            moveLeft();
-        else
-            moveRight();
+        resetMovement();
+
+        if (fabs(target->getPosition().x - mPosition.x) > fabs(target->getPosition().y - mPosition.y))
+        {
+            if (target->getPosition().x < mPosition.x) moveLeft();
+            else moveRight();
+        }
+        else if (target->getPosition().y < mPosition.y) moveUp();
+        else moveDown();
         break;
     default:
         break;
@@ -305,6 +316,7 @@ void Entity::AILerp(Entity *target, float deltaTime)
             mAIState = FOLLOWING;
         break;
     case FOLLOWING:
+        mDirection = target->getPosition().x < mPosition.x ? LEFT : RIGHT;
         mPosition.x += (target->getPosition().x - mPosition.x) * mLerpFactor * deltaTime;
         mPosition.y += (target->getPosition().y - mPosition.y) * mLerpFactor * deltaTime;
         break;

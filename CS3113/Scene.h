@@ -3,10 +3,11 @@
 
 #include "Entity.h"
 
-enum Item {NO_ITEM = -1, RAW_STEAK, COOKED_STEAK, BURNT_STEAK, CARROT, CHOPPED_CARROTS, PLATE, STEAK_PLATE, CARROT_PLATE, DINNER_PLATE};
-enum StationType {MEAT_CRATE, CARROT_CRATE, PLATE_STACK, STOVE, BOARD, TRASH, DOOR, COUNTER};
+enum Item {NO_ITEM = -1, RAW_STEAK, COOKED_STEAK, BURNT_STEAK, CARROT, CHOPPED_CARROTS, PLATE, STEAK_PLATE, CARROT_PLATE, DINNER_PLATE, CRATE};
+enum StationType {MEAT_CRATE, CARROT_CRATE, PLATE_STACK, STOVE, BOARD, TRASH, DOOR, COUNTER, CRATE_STACK};
 
 constexpr int MAX_ORDERS = 3;
+constexpr int MAX_PESTS = 3;
 
 struct Order
 {
@@ -31,6 +32,9 @@ struct GameState
 
     Station *stations;
     int stationCount;
+
+    Entity *pests;
+    int pestCount;
 
     Item heldItem;
 
@@ -77,6 +81,7 @@ protected:
     int mMoneyGoal = 0;
     SceneID mNextDay = NO_SCENE;
     float mEndTimer = 0.0f;
+    Vector2 mPestSpawns[MAX_PESTS] = {};
 
     void renderImage(Texture2D texture, float width, Vector2 centre);
     void renderFrame(Texture2D texture, int index, int rows, int cols, float width, Vector2 centre);
@@ -88,13 +93,16 @@ protected:
     void createChef(Vector2 position);
     void createStations(int count);
     void addStation(int index, StationType type, int col, int row);
+    void createPests(int count);
+    void addPest(int index, AIType type, int col, int row);
 
     Station *getNearestStation();
     Item combine(Item first, Item second);
     void updateStation(Station *station, float deltaTime);
     void renderStation(Station *station);
 
-    void setUpDay(const char *dayFilepath, const char *goalFilepath, std::vector<Item> orderList, float timeLimit, float interval, int goal, SceneID nextDay);    int getPrice(Item dish);
+    void setUpDay(const char *dayFilepath, const char *goalFilepath, std::vector<Item> orderList, float timeLimit, float interval, int goal, SceneID nextDay);
+    int getPrice(Item dish);
     void addOrder();
     bool serve(Item dish);
     void updateOrders(float deltaTime);
@@ -109,14 +117,15 @@ public:
     static constexpr float TILE_DIMENSION = 64.0f;
     static constexpr float COUNTER_OFFSET = 12.0f;
     static constexpr float REACH_DISTANCE = 90.0f;
+    static constexpr float THROW_DISTANCE = 160.0f;
     static constexpr float COOK_TIME = 4.0f;
-    static constexpr float BURN_TIME = 12.0f;
-    static constexpr float FIRE_TIME = 2.0f;
+    static constexpr float BURN_TIME = 15.0f;
+    static constexpr float FIRE_TIME = 3.0f;
     static constexpr float CHOP_TIME = 2.0f;
     static constexpr float DOOR_TIME = 0.6f;
     static constexpr float TRASH_TIME = 0.3f;
     static constexpr float DAY_LABEL_TIME = 2.0f;
-    static constexpr float END_DELAY = 1.0f;
+    static constexpr float END_DELAY = 0.5f;
     static constexpr int MAX_LIVES = 3;
 
     Scene();
