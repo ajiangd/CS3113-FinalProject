@@ -649,8 +649,8 @@ void Scene::updateKitchen(float deltaTime)
 
         if (!pest->isActive()) continue;
 
-        pest->update(deltaTime, mGameState.chef, mGameState.map, nullptr, 0);
-
+        pest->update(deltaTime, mGameState.chef, mGameState.map, mGameState.crates, mGameState.pestCount);
+        
         if (pest->isColliding(mGameState.chef))
         {
             if (mGameState.heldItem != NO_ITEM && mGameState.heldItem != CRATE)

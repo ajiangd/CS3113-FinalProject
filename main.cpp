@@ -39,7 +39,6 @@ void shutdown();
 int getTrack(SceneID id)
 {
     if (id == MENU_SCENE || id == TUTORIAL || id == DAY_ONE) return 1;
-    if (id == DAY_ONE) return 1;
     if (id == DAY_THREE) return 2;
 
     return 0;

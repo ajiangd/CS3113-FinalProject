@@ -187,9 +187,11 @@ void Tutorial::shutdown()
 
     UnloadTexture(mReadyTexture);
     UnloadTexture(mPromptTexture);
+    UnloadTexture(mPanelTexture);
 
     mReadyTexture = {};
     mPromptTexture = {};
-
+    mPanelTexture = {};
+    
     shutdownKitchen();
 }
