@@ -41,7 +41,7 @@ void Scene::renderBar(float progress, Vector2 centre, Color colour)
 
 void Scene::renderArrow(Vector2 target)
 {
-    float bounce = static_cast<int>(mAnimationTime * 4.0f) % 2 * 6.0f;
+    float bounce = static_cast<int>(mAnimationTime * 4.0f) % 2 * 6.0f; // how long the day has been running amplified by 4, mod 2 to make it go up and down, going between 0 and 6 pixels.
 
     renderImage(mArrowTexture, 40.0f, {target.x, target.y - 64.0f - bounce});
 }
@@ -214,13 +214,13 @@ void Scene::addPest(int index, AIType type, int col, int row)
 Station *Scene::getNearestStation()
 {
     Station *nearest = nullptr;
-    float nearestDistance = REACH_DISTANCE;
+    float nearestDistance = REACH_DISTANCE; // starts at 90 since anything more than 90px away can't win. checks if it's within reach
 
     for (int i = 0; i < mGameState.stationCount; i++)
     {
         float distance = Vector2Distance(mGameState.chef->getPosition(), mGameState.stations[i].position);
 
-        if (distance < nearestDistance)
+        if (distance < nearestDistance) // if one station is closer than the station before, set it as the new closest
         {
             nearest = &mGameState.stations[i];
             nearestDistance = distance;
@@ -240,9 +240,9 @@ Item Scene::combine(Item first, Item second)
     bool firstIsPlate = first == PLATE || first == STEAK_PLATE || first == CARROT_PLATE;
     bool secondIsPlate = second == PLATE || second == STEAK_PLATE || second == CARROT_PLATE;
 
-    if (secondIsPlate && !firstIsPlate) return combine(second, first);
+    if (secondIsPlate && !firstIsPlate) return combine(second, first); // is the second item a plate and the first one not? if so, they swap values. recursive call.
 
-    return NO_ITEM;
+    return NO_ITEM; // otherwise, they can't be combined. ex: carrot + steak, plate + burnt steak, plate + plate.
 }
 
 void Scene::interact()
@@ -387,20 +387,20 @@ void Scene::updateStation(Station *station, float deltaTime)
 {
     if (station->type == STOVE && (station->item == RAW_STEAK || station->item == COOKED_STEAK || station->item == BURNT_STEAK))
     {
-        station->timer += deltaTime;
+        station->timer += deltaTime; // count up at the stove, measures how long things have been cooking for
 
-        if (station->timer >= BURN_TIME) station->item = BURNT_STEAK;
-        else if (station->timer >= COOK_TIME) station->item = COOKED_STEAK;
+        if (station->timer >= BURN_TIME) station->item = BURNT_STEAK; // if exceeds burn time, steak is burnt
+        else if (station->timer >= COOK_TIME) station->item = COOKED_STEAK; // if exceeds cook time, steak is cooked
     }
     else if (station->type == BOARD && station->item == CARROT)
     {
-        station->timer += deltaTime;
+        station->timer += deltaTime; // count up at the cutting board. measures how long things have been chopped for
 
-        if (station->timer >= CHOP_TIME) station->item = CHOPPED_CARROTS;
+        if (station->timer >= CHOP_TIME) station->item = CHOPPED_CARROTS; // if exceeds chop time, carrots are chopped
     }
     else if ((station->type == TRASH || station->type == DOOR) && station->timer > 0.0f)
     {
-        station->timer -= deltaTime;
+        station->timer -= deltaTime; // count down at the door or trashcan since they measure how much longer they should stay open.
     }
 }
 
@@ -491,17 +491,6 @@ void Scene::addOrder()
     {
         if (!mGameState.orders[i].active)
         {
-            if (mNextOrder % mOrderList.size() == 0)
-            {
-                for (int j = static_cast<int>(mOrderList.size()) - 1; j > 0; j--)
-                {
-                    int k = GetRandomValue(0, j);
-                    Item temp = mOrderList[j];
-                    mOrderList[j] = mOrderList[k];
-                    mOrderList[k] = temp;
-                }
-            }
-
             mGameState.orders[i].dish = mOrderList[mNextOrder % mOrderList.size()];
             mGameState.orders[i].timeLeft = mOrderTimeLimit;
             mGameState.orders[i].active = true;
