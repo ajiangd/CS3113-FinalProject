@@ -14,6 +14,17 @@ protected:
 
     unsigned int mFloorData[LEVEL_WIDTH * LEVEL_HEIGHT] = {};
 
+    /*
+    0 = empty floor
+    4,5 = top wall
+    6 = solid corner
+    7,8 = side walls
+    9 = bottom wall
+    10,11,12 = counter (left middl and right)
+    13 = individual counter for plate stack
+    14 = invisible solid tile under trash can
+    */
+    
     unsigned int mLevelData[LEVEL_WIDTH * LEVEL_HEIGHT] = {
         6, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 6,
         6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6,
@@ -26,7 +37,7 @@ protected:
         6, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 6
     };
 
-    void buildKitchen();
+    void buildKitchen(); // declared here instead of initialise so Tutorial can inherit it
 
 public:
     DayOne();

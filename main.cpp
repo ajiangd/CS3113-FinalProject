@@ -38,10 +38,10 @@ void shutdown();
 
 int getTrack(SceneID id)
 {
-    if (id == MENU_SCENE || id == TUTORIAL || id == DAY_ONE) return 1;
+    if (id == MENU_SCENE || id == TUTORIAL || id == DAY_ONE) return 1; 
     if (id == DAY_THREE) return 2;
 
-    return 0;
+    return 0; // original track
 }
 
 void switchToScene(SceneID id)
@@ -55,12 +55,12 @@ void switchToScene(SceneID id)
         if (gCurrentTrack != -1) UnloadMusicStream(gBackgroundMusic);
 
         gBackgroundMusic = LoadMusicStream(MUSIC_FILEPATHS[track]);
-        SetMusicVolume(gBackgroundMusic, 0.5f);
+        SetMusicVolume(gBackgroundMusic, 0.5f); // play new track at half volume
         PlayMusicStream(gBackgroundMusic);
         gCurrentTrack = track;
     }
 
-    gCurrentScene = gLevels[id];
+    gCurrentScene = gLevels[id]; // point to new scene
     gCurrentSceneID = id;
     gCurrentScene->initialise();
 }
@@ -81,8 +81,7 @@ void initialise()
     gShader.load("shaders/vertex.glsl", "shaders/fragment.glsl");
 
     for (std::pair<const SceneID, Scene *> &entry : gLevels)
-    entry.second->setShader(&gShader);
-
+        entry.second->setShader(&gShader); // give every scene a pointer to shader
 
     switchToScene(MENU_SCENE);
 
@@ -96,7 +95,7 @@ void processInput()
     if (IsKeyPressed(KEY_ENTER))
     {
         if (gCurrentSceneID == MENU_SCENE) switchToScene(TUTORIAL);
-        else if (gCurrentSceneID == TUTORIAL && gCurrentScene->getState().money > 0) switchToScene(DAY_ONE);
+        else if (gCurrentSceneID == TUTORIAL && gCurrentScene->getState().money > 0) switchToScene(DAY_ONE); // switch to day one only after serving the dinner
         else if (gCurrentSceneID == WIN_SCENE || gCurrentSceneID == LOSE_SCENE) switchToScene(MENU_SCENE);
     }
 
@@ -106,11 +105,11 @@ void processInput()
 
     Entity *chef = gCurrentScene->getState().chef;
 
-    if (chef == nullptr) return;
+    if (chef == nullptr) return; // if the scene has no chef, stop
 
     if (IsKeyPressed(KEY_SPACE)) gCurrentScene->interact();
 
-    Direction facing = chef->getDirection();
+    Direction facing = chef->getDirection(); // note where chef is facing
 
     chef->resetMovement();
 
@@ -121,9 +120,9 @@ void processInput()
     else if (IsKeyDown(KEY_D)) chef->moveRight();
 
     if (chef->getDirection() == UP || chef->getDirection() == DOWN)
-        chef->setDirection(facing);
+        chef->setDirection(facing); // if facing up/down, put original left/right facing
 
-    if (GetLength(chef->getMovement()) > 1.0f) chef->normaliseMovement();
+    if (GetLength(chef->getMovement()) > 1.0f) chef->normaliseMovement(); // prevents diagonal movement from being faster
 }
 
 void update()

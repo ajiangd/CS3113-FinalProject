@@ -15,8 +15,8 @@ void DayTwo::initialise()
     createKitchen(LEVEL_WIDTH, LEVEL_HEIGHT, mFloorData, mLevelData);
     createChef(getTilePosition(7, 7));
 
-    createStations(15);
-    addStation(0, MEAT_CRATE, 1, 2);
+    createStations(15); // make 15 empty slots
+    addStation(0, MEAT_CRATE, 1, 2); // ind, type, col, row
     addStation(1, CARROT_CRATE, 2, 2);
     addStation(2, STOVE, 5, 5);
     addStation(3, STOVE, 7, 5);
@@ -39,11 +39,11 @@ void DayTwo::initialise()
     setUpDay(
         "assets/game/day2.png",
         "assets/game/goal2.png",
-        {DINNER_PLATE, STEAK_PLATE, CARROT_PLATE, DINNER_PLATE, STEAK_PLATE, DINNER_PLATE, CARROT_PLATE},
-        45.0f,
-        14.0f,
-        80,
-        DAY_THREE
+        {DINNER_PLATE, STEAK_PLATE, CARROT_PLATE, DINNER_PLATE, STEAK_PLATE, DINNER_PLATE, CARROT_PLATE}, // order list
+        45.0f, // 45s order life span
+        14.0f, // new order every 14s (faster than day 1)
+        80, // $80 goal
+        DAY_THREE // next scene after winning
     );
 }
 

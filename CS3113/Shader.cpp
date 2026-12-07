@@ -43,16 +43,16 @@ void ShaderProgram::setVector2(const std::string &name, const Vector2 &value)
 {
     if (!mIsLoaded) return;
 
-    int locationID = GetShaderLocation(mShader, name.c_str());
+    int locationID = GetShaderLocation(mShader, name.c_str()); // find the uniform by name like "danger", return slot #
 
-    if (locationID != NOT_LOADED) SetShaderValue(mShader, locationID, &value, SHADER_UNIFORM_VEC2);
+    if (locationID != NOT_LOADED) SetShaderValue(mShader, locationID, &value, SHADER_UNIFORM_VEC2); // puts value into slot
 }
 
 void ShaderProgram::setFloat(const std::string &name, float value)
 {
     if (!mIsLoaded) return;
 
-    int locationID = GetShaderLocation(mShader, name.c_str());
+    int locationID = GetShaderLocation(mShader, name.c_str()); // same as above but for float
 
     if (locationID != NOT_LOADED) SetShaderValue(mShader, locationID, &value, SHADER_UNIFORM_FLOAT);
 }
@@ -61,7 +61,7 @@ void ShaderProgram::setInt(const std::string &name, int value)
 {
     if (!mIsLoaded) return;
 
-    int locationID = GetShaderLocation(mShader, name.c_str());
+    int locationID = GetShaderLocation(mShader, name.c_str()); // same as above for whole number
 
     if (locationID != NOT_LOADED) SetShaderValue(mShader, locationID, &value, SHADER_UNIFORM_INT);
 }

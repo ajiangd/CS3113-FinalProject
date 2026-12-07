@@ -491,7 +491,7 @@ void Scene::addOrder()
     {
         if (!mGameState.orders[i].active)
         {
-            mGameState.orders[i].dish = mOrderList[mNextOrder % mOrderList.size()];
+            mGameState.orders[i].dish = mOrderList[mNextOrder % mOrderList.size()]; // wraps around to dish 0 after it runs out of dishes in the list.
             mGameState.orders[i].timeLeft = mOrderTimeLimit;
             mGameState.orders[i].active = true;
             mNextOrder++;
@@ -509,7 +509,7 @@ bool Scene::serve(Item dish)
         Order *order = &mGameState.orders[i];
 
         if (order->active && order->dish == dish && (match == nullptr || order->timeLeft < match->timeLeft))
-            match = order;
+            match = order; // matches order to the most urgent ticket
     }
 
     if (match == nullptr) return false;
@@ -532,25 +532,25 @@ void Scene::updateOrders(float deltaTime)
 
         if (!order->active) continue;
 
-        order->timeLeft -= deltaTime;
+        order->timeLeft -= deltaTime; // count down by 1/60s
 
-        if (order->timeLeft <= 0.0f)
+        if (order->timeLeft <= 0.0f) // if ran out of time, order no longer active
         {
             order->active = false;
-            mGameState.lives--;
-            PlaySound(mGameState.buzzerSound);
+            mGameState.lives--; // lose one life
+            PlaySound(mGameState.buzzerSound); // sound the buzzer
 
-            if (mGameState.lives <= 0) mGameState.nextSceneID = LOSE_SCENE;
+            if (mGameState.lives <= 0) mGameState.nextSceneID = LOSE_SCENE; // if out of lives, game over
         }
         else activeCount++;
     }
 
-    mOrderTimer += deltaTime;
+    mOrderTimer += deltaTime; // counts time since last order
 
     if (mOrderTimer >= mOrderInterval || activeCount == 0)
     {
-        mOrderTimer = 0.0f;
-        addOrder();
+        mOrderTimer = 0.0f; // timer resets to 0
+        addOrder(); // new order is added when every ticket is cleared or when enough time has passed. if no slots available, nothing is added
     }
 }
 
@@ -560,11 +560,11 @@ void Scene::renderNumber(int number, Vector2 rightEdge, float digitWidth)
 
     do
     {
-        renderFrame(mDigitsTexture, number % 10, 1, 10, digitWidth, {x, rightEdge.y});
-        x -= digitWidth * 0.8f;
-        number /= 10;
+        renderFrame(mDigitsTexture, number % 10, 1, 10, digitWidth, {x, rightEdge.y}); // mod by 10 to draw the last digit before expanding leftwards
+        x -= digitWidth * 0.8f; // expand leftwards
+        number /= 10; // get the next digit
     }
-    while (number > 0);
+    while (number > 0); // keeps going until no more digits left
 
     renderImage(mDollarTexture, digitWidth, {x, rightEdge.y});
 }
@@ -572,7 +572,7 @@ void Scene::renderNumber(int number, Vector2 rightEdge, float digitWidth)
 void Scene::renderHUD()
 {
     for (int i = 0; i < MAX_LIVES; i++)
-        renderFrame(mHeartsTexture, i < mGameState.lives ? 0 : 12, 1, 13, 32.0f, {44.0f + i * 36.0f, 44.0f});
+        renderFrame(mHeartsTexture, i < mGameState.lives ? 0 : 12, 1, 13, 32.0f, {44.0f + i * 36.0f, 44.0f}); // draws 3 hearts
 
     for (int i = 0; i < MAX_ORDERS; i++)
     {
@@ -580,18 +580,18 @@ void Scene::renderHUD()
 
         if (!order.active) continue;
 
-        Vector2 centre = {250.0f + i * 100.0f, 76.0f};
-        float progress = order.timeLeft / mOrderTimeLimit;
+        Vector2 centre = {250.0f + i * 100.0f, 76.0f}; // each tickets spot is 100px away from another
+        float progress = order.timeLeft / mOrderTimeLimit; // how much time is left
 
         renderImage(mTicketTexture, 84.0f, centre);
         renderFrame(mFoodTexture, order.dish, 1, 10, 60.0f, {centre.x, centre.y + 2.0f});
-        renderBar(progress, {centre.x, centre.y + 30.0f}, progress > 0.5f ? GREEN : progress > 0.25f ? ColorFromHex("#F28C28") : ColorFromHex("#E03C31"));
+        renderBar(progress, {centre.x, centre.y + 30.0f}, progress > 0.5f ? GREEN : progress > 0.25f ? ColorFromHex("#F28C28") : ColorFromHex("#E03C31")); // timer bar
     }
 
-    renderNumber(mGameState.money, {960.0f, 62.0f}, 40.0f);
-    renderBar(mGameState.money < mMoneyGoal ? static_cast<float>(mGameState.money) / mMoneyGoal : 1.0f, {912.0f, 90.0f}, ColorFromHex("#F5C542"));
+    renderNumber(mGameState.money, {960.0f, 62.0f}, 40.0f); // money earned
+    renderBar(mGameState.money < mMoneyGoal ? static_cast<float>(mGameState.money) / mMoneyGoal : 1.0f, {912.0f, 90.0f}, ColorFromHex("#F5C542")); // money progress bar
 
-    if (mAnimationTime < DAY_LABEL_TIME)
+    if (mAnimationTime < DAY_LABEL_TIME) // how long the day has been running
     {
         renderImage(mDayTexture, 420.0f, mOrigin);
         renderImage(mGoalTexture, mGoalTexture.width * 0.6f, {mOrigin.x, mOrigin.y + 100.0f});
@@ -600,21 +600,21 @@ void Scene::renderHUD()
 
 float Scene::getDanger()
 {
-    float lowest = 1.0f;
+    float lowest = 1.0f; // current smallest share of time left so far
 
     for (int i = 0; i < MAX_ORDERS; i++)
     {
         Order order = mGameState.orders[i];
 
-        if (order.active && order.timeLeft / mOrderTimeLimit < lowest) lowest = order.timeLeft / mOrderTimeLimit;
+        if (order.active && order.timeLeft / mOrderTimeLimit < lowest) lowest = order.timeLeft / mOrderTimeLimit; // if another order has a more urgent timer than lowest, set as the new lowest
     }
 
-    return 1.0f - lowest;
+    return 1.0f - lowest; // returns how much time was spent. more time spent = more danger
 }
 
 void Scene::updateKitchen(float deltaTime)
 {
-    if (mEndTimer > 0.0f)
+    if (mEndTimer > 0.0f) // if end timer > 0, everything freezes and moves onto next day
     {
         mEndTimer -= deltaTime;
 
@@ -623,24 +623,24 @@ void Scene::updateKitchen(float deltaTime)
         return;
     }
 
-    mAnimationTime += deltaTime;
+    mAnimationTime += deltaTime; // how long the day has been running
 
-    updateOrders(deltaTime);
+    updateOrders(deltaTime); // timers count down, hearts lost, new orders arrive
 
     mGameState.chef->update(deltaTime, nullptr, mGameState.map, mGameState.crates, mGameState.pestCount);
 
     for (int i = 0; i < mGameState.stationCount; i++)
-        updateStation(&mGameState.stations[i], deltaTime);
+        updateStation(&mGameState.stations[i], deltaTime); // steaks cook and burn, carrots chop, trash and door open/close
 
     for (int i = 0; i < mGameState.pestCount; i++)
     {
         Entity *pest = &mGameState.pests[i];
 
-        if (!pest->isActive()) continue;
+        if (!pest->isActive()) continue; // means pest is trapped under a crate
 
-        pest->update(deltaTime, mGameState.chef, mGameState.map, mGameState.crates, mGameState.pestCount);
+        pest->update(deltaTime, mGameState.chef, mGameState.map, mGameState.crates, mGameState.pestCount); // pests wander, follow, or lerp
         
-        if (pest->isColliding(mGameState.chef))
+        if (pest->isColliding(mGameState.chef)) // pests collide and make you drop your things
         {
             if (mGameState.heldItem != NO_ITEM && mGameState.heldItem != CRATE)
             {
@@ -655,37 +655,39 @@ void Scene::updateKitchen(float deltaTime)
 
 void Scene::renderKitchen()
 {
-    if (mShader != nullptr)
+    if (mShader != nullptr) // shader enabled
     {
-        mShader->setFloat("time", mAnimationTime);
-        mShader->setFloat("danger", getDanger());
+        mShader->setFloat("time", mAnimationTime); // shader needs time
+        mShader->setFloat("danger", getDanger()); // shadr needs danger value
         mShader->begin();
     }
 
+    // bottom layers
     mGameState.floor->render();
     mGameState.map->render();
 
+    // each station and what's on it
     for (int i = 0; i < mGameState.stationCount; i++)
         renderStation(&mGameState.stations[i]);
 
     for (int i = 0; i < mGameState.pestCount; i++)
     {
-        if (mGameState.pests[i].isActive()) mGameState.pests[i].render();
-        else renderFrame(mFoodTexture, CRATE, 1, 10, 56.0f, mGameState.crates[i].getPosition());
+        if (mGameState.pests[i].isActive()) mGameState.pests[i].render(); // active pests draw themselves
+        else renderFrame(mFoodTexture, CRATE, 1, 10, 56.0f, mGameState.crates[i].getPosition()); // otherwise there is a crate over them
     }
 
-    mGameState.chef->render();
+    mGameState.chef->render(); // draw chef
 
-    if (mGameState.heldItem != NO_ITEM)
+    if (mGameState.heldItem != NO_ITEM) // if hands are not empty,
     {
         Vector2 chefPosition = mGameState.chef->getPosition();
 
-        renderFrame(mFoodTexture, mGameState.heldItem, 1, 10, 44.0f, {chefPosition.x, chefPosition.y - 40.0f});
+        renderFrame(mFoodTexture, mGameState.heldItem, 1, 10, 44.0f, {chefPosition.x, chefPosition.y - 40.0f}); // draw item in hands above the chef's head
     }
 
-    if (mShader != nullptr) mShader->end();
+    if (mShader != nullptr) mShader->end(); // disable shader
 
-    renderHUD();
+    renderHUD(); // render heads up dislpay last so shader doesn't cover it
 }
 
 void Scene::shutdownKitchen()

@@ -5,8 +5,8 @@
 
 enum Direction {LEFT, UP, RIGHT, DOWN};
 enum EntityStatus {ACTIVE, INACTIVE};
-enum EntityType {PLAYER, BLOCK, PLATFORM, NPC, EMPTY};
-enum AIType {WANDERER, FOLLOWER, LERPER};
+enum EntityType {PLAYER, NPC, EMPTY};
+enum AIType {WANDERER, FOLLOWER, LERPER}; // mouse, rat, fly
 enum AIState {WALKING, IDLE, FOLLOWING};
 
 class Entity
@@ -15,7 +15,6 @@ private:
     Vector2 mPosition;
     Vector2 mMovement;
     Vector2 mVelocity;
-    Vector2 mAcceleration;
 
     Vector2 mScale;
     Vector2 mColliderDimensions;
@@ -74,14 +73,15 @@ public:
     static constexpr int DEFAULT_FRAME_SPEED = 14;
     static constexpr float Y_COLLISION_THRESHOLD = 0.5f;
 
-    Entity();
+    Entity(); // for pests and crates
+
     Entity(
         Vector2 position,
         Vector2 scale,
         const char *textureFilepath,
         EntityType entityType
     );
-    Entity(
+    Entity( // for chef
         Vector2 position,
         Vector2 scale,
         const char *textureFilepath,
@@ -104,7 +104,7 @@ public:
 
     bool isColliding(Entity *other) const;
 
-    void activate() {mEntityStatus = ACTIVE;}
+    void activate() {mEntityStatus = ACTIVE;} // for trapping pests
     void deactivate() {mEntityStatus = INACTIVE;}
     void displayCollider();
 
@@ -120,7 +120,6 @@ public:
     Vector2 getPosition() const {return mPosition;}
     Vector2 getMovement() const {return mMovement;}
     Vector2 getVelocity() const {return mVelocity;}
-    Vector2 getAcceleration() const {return mAcceleration;}
     Vector2 getScale() const {return mScale;}
     Vector2 getColliderDimensions() const {return mColliderDimensions;}
     Vector2 getSpriteSheetDimensions() const {return mSpriteSheetDimensions;}
@@ -144,8 +143,6 @@ public:
         {mPosition = newPosition;}
     void setMovement(Vector2 newMovement)
         {mMovement = newMovement;}
-    void setAcceleration(Vector2 newAcceleration)
-        {mAcceleration = newAcceleration;}
     void setScale(Vector2 newScale)
         {mScale = newScale;}
     void setTexture(const char *textureFilepath)

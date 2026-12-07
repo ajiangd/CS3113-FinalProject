@@ -15,8 +15,8 @@ void DayThree::initialise()
     createKitchen(LEVEL_WIDTH, LEVEL_HEIGHT, mFloorData, mLevelData);
     createChef(getTilePosition(7, 7));
 
-    createStations(16);
-    addStation(0, MEAT_CRATE, 12, 2);
+    createStations(16); // create 16 empty slots
+    addStation(0, MEAT_CRATE, 12, 2); // ind, type, col, row
     addStation(1, CARROT_CRATE, 13, 2);
     addStation(2, STOVE, 8, 5);
     addStation(3, STOVE, 9, 5);
@@ -34,18 +34,18 @@ void DayThree::initialise()
     addStation(15, COUNTER, 10, 5);
 
     createPests(3);
-    addPest(0, WANDERER, 3, 4);
-    addPest(1, FOLLOWER, 1, 3);
-    addPest(2, LERPER, 13, 4);
+    addPest(0, WANDERER, 3, 4); // mouse wanderer
+    addPest(1, FOLLOWER, 1, 3); // rat follower
+    addPest(2, LERPER, 13, 4); // fly lerper
 
     setUpDay(
         "assets/game/day3.png",
         "assets/game/goal3.png",
-        {DINNER_PLATE, DINNER_PLATE, STEAK_PLATE, DINNER_PLATE, CARROT_PLATE, DINNER_PLATE},
-        40.0f,
-        12.0f,
-        100,
-        WIN_SCENE
+        {DINNER_PLATE, DINNER_PLATE, STEAK_PLATE, DINNER_PLATE, CARROT_PLATE, DINNER_PLATE}, // order list
+        40.0f, // 40s order life span
+        12.0f, // new order very 12s (even faster)
+        100, // $100 goal
+        WIN_SCENE // next scene after winning
     );
 }
 

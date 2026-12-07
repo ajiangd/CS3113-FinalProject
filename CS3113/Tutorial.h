@@ -3,11 +3,10 @@
 
 #include "DayOne.h"
 
-class Tutorial : public DayOne
+class Tutorial : public DayOne // inherits from DayOne, not Scene
 {
 private:
     static constexpr int STEP_COUNT = 8;
-
     static constexpr int BURNT_HINT_COUNT = 3;
     static constexpr int TRASH_INDEX = 8;
 

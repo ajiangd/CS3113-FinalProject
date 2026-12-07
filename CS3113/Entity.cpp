@@ -2,7 +2,7 @@
 
 Entity::Entity() :
     mPosition{0.0f, 0.0f}, mMovement{0.0f, 0.0f},
-    mVelocity{0.0f, 0.0f}, mAcceleration{0.0f, 0.0f},
+    mVelocity{0.0f, 0.0f},
     mScale{DEFAULT_SIZE, DEFAULT_SIZE},
     mColliderDimensions{DEFAULT_SIZE, DEFAULT_SIZE},
     mTexture{}, mTextureType{SINGLE}, mSpriteSheetDimensions{},
@@ -17,7 +17,7 @@ Entity::Entity(
     EntityType entityType
 ) :
     mPosition{position}, mMovement{0.0f, 0.0f},
-    mVelocity{0.0f, 0.0f}, mAcceleration{0.0f, 0.0f},
+    mVelocity{0.0f, 0.0f},
     mScale{scale}, mColliderDimensions{scale},
     mTexture{LoadTexture(textureFilepath)}, mTextureType{SINGLE},
     mSpriteSheetDimensions{}, mAnimationAtlas{}, mAnimationIndices{},
@@ -35,7 +35,7 @@ Entity::Entity(
     EntityType entityType
 ) :
     mPosition{position}, mMovement{0.0f, 0.0f},
-    mVelocity{0.0f, 0.0f}, mAcceleration{0.0f, 0.0f},
+    mVelocity{0.0f, 0.0f},
     mScale{scale}, mColliderDimensions{scale},
     mTexture{LoadTexture(textureFilepath)}, mTextureType{textureType},
     mSpriteSheetDimensions{spriteSheetDimensions},
@@ -225,10 +225,10 @@ void Entity::checkCollisionX(Map *map)
 
 bool Entity::isColliding(Entity *other) const
 {
-    if (!other->isActive() || other == this) return false;
+    if (!other->isActive() || other == this) return false; // inactives never collide
 
     float xDistance = fabs(mPosition.x - other->getPosition().x) -
-        ((mColliderDimensions.x + other->getColliderDimensions().x) / 2.0f);
+        ((mColliderDimensions.x + other->getColliderDimensions().x) / 2.0f); // distance btwn cneter is half of one box's width + half of the other box's
     float yDistance = fabs(mPosition.y - other->getPosition().y) -
         ((mColliderDimensions.y + other->getColliderDimensions().y) / 2.0f);
 
@@ -237,17 +237,17 @@ bool Entity::isColliding(Entity *other) const
 
 void Entity::animate(float deltaTime)
 {
-    mAnimationIndices = mAnimationAtlas.at(mDirection);
+    mAnimationIndices = mAnimationAtlas.at(mDirection); // get frame list for current direction
 
     mAnimationTime += deltaTime;
-    float secondsPerFrame = 1.0f / mFrameSpeed;
+    float secondsPerFrame = 1.0f / mFrameSpeed; // each frame shows for 1/12s
 
     if (mAnimationTime >= secondsPerFrame)
     {
         mAnimationTime = 0.0f;
 
         mCurrentFrameIndex++;
-        mCurrentFrameIndex %= mAnimationIndices.size();
+        mCurrentFrameIndex %= mAnimationIndices.size(); // wraps back to frame 0 so walk loops
     }
 }
 
@@ -273,10 +273,11 @@ void Entity::AIWander()
 {
     if ((mDirection == LEFT && mIsCollidingLeft) || (mDirection == RIGHT && mIsCollidingRight) ||
         (mDirection == UP && mIsCollidingTop) || (mDirection == DOWN && mIsCollidingBottom))
-        mDirection = static_cast<Direction>((mDirection + 1) % 4);
+        mDirection = static_cast<Direction>((mDirection + 1) % 4); // turn clockwise if colliding
 
-    resetMovement();
+    resetMovement(); // clear
 
+    // keep walking in current direction
     if (mDirection == LEFT) moveLeft();
     else if (mDirection == UP) moveUp();
     else if (mDirection == RIGHT) moveRight();
@@ -288,7 +289,7 @@ void Entity::AIFollow(Entity *target)
     switch (mAIState)
     {
     case IDLE:
-        if (Vector2Distance(mPosition, target->getPosition()) < 400.0f)
+        if (Vector2Distance(mPosition, target->getPosition()) < 400.0f) // follows within 400px
             mAIState = WALKING;
         break;
     case WALKING:
@@ -296,10 +297,10 @@ void Entity::AIFollow(Entity *target)
 
         if (fabs(target->getPosition().x - mPosition.x) > fabs(target->getPosition().y - mPosition.y))
         {
-            if (target->getPosition().x < mPosition.x) moveLeft();
-            else moveRight();
+            if (target->getPosition().x < mPosition.x) moveLeft(); // compare sideways movement with vertical movement
+            else moveRight(); // if sideways movement bigger, move left/right
         }
-        else if (target->getPosition().y < mPosition.y) moveUp();
+        else if (target->getPosition().y < mPosition.y) moveUp(); // otherwise move up/down
         else moveDown();
         break;
     default:
@@ -316,8 +317,8 @@ void Entity::AILerp(Entity *target, float deltaTime)
             mAIState = FOLLOWING;
         break;
     case FOLLOWING:
-        mDirection = target->getPosition().x < mPosition.x ? LEFT : RIGHT;
-        mPosition.x += (target->getPosition().x - mPosition.x) * mLerpFactor * deltaTime;
+        mDirection = target->getPosition().x < mPosition.x ? LEFT : RIGHT; // face left or right
+        mPosition.x += (target->getPosition().x - mPosition.x) * mLerpFactor * deltaTime; // move a fraction of the remaining distance
         mPosition.y += (target->getPosition().y - mPosition.y) * mLerpFactor * deltaTime;
         break;
     default:
@@ -351,9 +352,9 @@ void Entity::update(
     int collisionCheckCount
 )
 {
-    if (mEntityStatus == INACTIVE) return;
+    if (mEntityStatus == INACTIVE) return; // trapped pest or stray crate does nothing
 
-    if (mEntityType == NPC) AIActivate(player, deltaTime);
+    if (mEntityType == NPC) AIActivate(player, deltaTime); // pests run their AI
 
     resetColliderFlags();
 
@@ -368,11 +369,11 @@ void Entity::update(
     checkCollisionX(collidableEntities, collisionCheckCount);
     checkCollisionX(map);
 
-    if (mTextureType == ATLAS &&
-        (GetLength(mMovement) != 0 || mEntityType == NPC))
+    if (mTextureType == ATLAS && 
+        (GetLength(mMovement) != 0 || mEntityType == NPC)) // animate if it's moving or is a pest since fly keeps flying in place
         animate(deltaTime);
     else if (mTextureType == ATLAS)
-        mCurrentFrameIndex = 0;
+        mCurrentFrameIndex = 0; // otherwise standing pose
 }
 
 void Entity::render()
