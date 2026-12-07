@@ -1,3 +1,13 @@
+/**
+* Author: Ashley Jiang
+* Assignment: Order Up!
+* Date due: 12/7/26, 2:00pm
+* I pledge that I have completed this assignment without
+* collaborating with anyone else, in conformance with the
+* NYU School of Engineering Policies and Procedures on
+* Academic Misconduct.
+**/
+
 #include "CS3113/MenuScene.h"
 #include "CS3113/Tutorial.h"
 #include "CS3113/DayTwo.h"
